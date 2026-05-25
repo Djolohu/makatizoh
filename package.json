@@ -1,0 +1,17 @@
+{
+  "name": "makatizoh-afrilex",
+  "version": "1.0.0",
+  "description": "MA-KATIZÔH AFRILEX GLOBAL - Plateforme juridique intelligente",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  },
+  "keywords": ["juridique", "afrilex", "legal", "africa"],
+  "author": "MA-KATIZÔH AFRILEX GLOBAL",
+  "license": "MIT"
+}

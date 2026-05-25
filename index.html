@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MA-KATIZÔH · AFRILEX GLOBAL</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================
+       VARIABLES DE COULEURS — inspirées des screenshots
+       ===================================================== */
+    :root {
+      --bleu-nuit:   #0f0f2e;   /* fond foncé principal */
+      --bleu-roi:    #1a1a5e;   /* fond des cartes foncées */
+      --violet:      #6b3fa0;   /* accent violet */
+      --or:          #f5a623;   /* or du logo et niveau Gold */
+      --blanc:       #ffffff;
+      --gris-clair:  #f4f5fa;
+      --gris-texte:  #8a8aaa;
+      --rouge-sos:   #e53935;
+      --vert-ok:     #2ecc71;
+      --bleu-btn:    #4c4ce0;   /* bouton principal */
+      --card-bg:     #ffffff;
+      --shadow:      0 4px 24px rgba(0,0,0,0.10);
+    }
+
+    /* =====================================================
+       RESET & BASE
+       ===================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--gris-clair);
+      color: #2d2d5a;
+      min-height: 100vh;
+    }
+
+    /* =====================================================
+       ÉCRANS — chaque "page" est une section cachée/visible
+       ===================================================== */
+    .ecran { display: none; min-height: 100vh; }
+    .ecran.actif { display: flex; flex-direction: column; }
+
+    /* =====================================================
+       ÉCRAN 1 — SPLASH (accueil de bienvenue)
+       ===================================================== */
+    #ecran-splash {
+      background: linear-gradient(160deg, #0d0d2b 0%, #1a0a3d 50%, #0f1a4a 100%);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 24px;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .splash-logo {
+      width: 120px; height: 120px;
+      background: radial-gradient(circle, #f5a623 0%, #c47d00 100%);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 54px;
+      box-shadow: 0 0 60px rgba(245,166,35,0.4);
+    }
+
+    .splash-titre {
+      font-family: 'Cinzel', serif;
+      font-size: 32px;
+      color: var(--or);
+      letter-spacing: 2px;
+      line-height: 1.2;
+    }
+
+    .splash-sous-titre {
+      font-size: 13px;
+      color: #9999cc;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .splash-description {
+      color: #ccccee;
+      font-size: 15px;
+      max-width: 320px;
+      line-height: 1.7;
+      margin-top: 8px;
+    }
+
+    .splash-boutons { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 320px; margin-top: 16px; }
+
+    /* =====================================================
+       COMPOSANTS RÉUTILISABLES
+       ===================================================== */
+
+    /* --- Boutons --- */
+    .btn {
+      padding: 14px 28px;
+      border-radius: 50px;
+      border: none;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      width: 100%;
+    }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primaire { background: var(--bleu-btn); color: white; }
+    .btn-primaire:hover { background: #3838c8; box-shadow: 0 4px 16px rgba(76,76,224,0.4); }
+
+    .btn-secondaire { background: transparent; color: white; border: 2px solid rgba(255,255,255,0.5); }
+    .btn-secondaire:hover { background: rgba(255,255,255,0.08); }
+
+    .btn-rouge { background: var(--rouge-sos); color: white; }
+    .btn-rouge:hover { background: #c62828; }
+
+    .btn-or { background: linear-gradient(135deg, #f5a623, #c47d00); color: white; }
+
+    /* --- Lien texte --- */
+    .lien { color: var(--bleu-btn); cursor: pointer; text-decoration: underline; font-weight: 600; }
+    .lien:hover { color: #3838c8; }
+
+    /* --- En-tête page intérieure --- */
+    .header-page {
+      background: linear-gradient(135deg, #0d0d2b, #1a0a3d);
+      color: white;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-page h2 { font-size: 17px; font-weight: 700; }
+    .header-retour { font-size: 22px; cursor: pointer; padding: 4px; }
+    .header-icones { margin-left: auto; display: flex; gap: 14px; font-size: 20px; }
+
+    /* --- Formulaire générique --- */
+    .formulaire { padding: 24px; display: flex; flex-direction: column; gap: 16px; max-width: 480px; margin: 0 auto; width: 100%; }
+    .champ-label { font-size: 13px; font-weight: 700; color: #555; margin-bottom: 4px; display: block; }
+    .champ-input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 2px solid #e0e0f0;
+      border-radius: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      background: white;
+      transition: border-color 0.2s;
+    }
+    .champ-input:focus { outline: none; border-color: var(--bleu-btn); }
+    .champ-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M6 8L0 0h12z' fill='%23666'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+    .champ-textarea { resize: vertical; min-height: 110px; }
+
+    /* --- Message retour (succès / erreur / chargement) --- */
+    .message-retour {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+    }
+    .message-retour.visible { display: block; }
+    .message-retour.succes { background: #e8f8ef; color: #1a7a40; border: 1px solid #a8e6c0; }
+    .message-retour.erreur { background: #fde8e8; color: #b71c1c; border: 1px solid #f5c0c0; }
+    .message-retour.chargement { background: #e8eeff; color: #2236b0; border: 1px solid #b0bcf5; }
+
+    /* --- Badge statut --- */
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-vert { background: #e8f8ef; color: #1a7a40; }
+    .badge-bleu { background: #e8eeff; color: #2236b0; }
+    .badge-orange { background: #fff3e0; color: #e65100; }
+    .badge-rouge { background: #fde8e8; color: #b71c1c; }
+
+    /* =====================================================
+       ÉCRAN 2 — CHOIX DE PROFIL
+       ===================================================== */
+    #ecran-profil {
+      background: white;
+    }
+
+    .liste-profils { padding: 20px; display: flex; flex-direction: column; gap: 14px; max-width: 480px; margin: 0 auto; width: 100%; }
+
+    .carte-profil {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px 18px;
+      border: 2px solid #e8e8f4;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .carte-profil:hover { border-color: var(--bleu-btn); background: #f0f0ff; }
+    .carte-profil.selectionne { border-color: var(--bleu-btn); background: #eef0ff; }
+
+    .profil-icone {
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .profil-icone.membre  { background: #e8eeff; }
+    .profil-icone.expert  { background: #fff3e0; }
+    .profil-icone.org     { background: #e8f8ef; }
+    .profil-icone.sponsor { background: #fde8e8; }
+
+    .profil-info h3 { font-size: 15px; font-weight: 700; color: #2d2d5a; }
+    .profil-info p  { font-size: 13px; color: #888; margin-top: 2px; }
+
+    /* =====================================================
+       ÉCRAN 3 — CHOIX DE LANGUE
+       ===================================================== */
+    #ecran-langue { background: white; }
+
+    .liste-langues { padding: 20px; display: flex; flex-direction: column; gap: 10px; max-width: 480px; margin: 0 auto; width: 100%; }
+
+    .ligne-langue {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 18px;
+      border: 2px solid #e8e8f4;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .ligne-langue:hover { border-color: var(--bleu-btn); background: #f0f0ff; }
+    .ligne-langue.selectionne { border-color: var(--bleu-btn); background: #eef0ff; }
+    .check-langue { margin-left: auto; color: var(--bleu-btn); font-size: 18px; display: none; }
+    .ligne-langue.selectionne .check-langue { display: block; }
+    .drapeau-langue { font-size: 26px; }
+
+    /* =====================================================
+       ÉCRAN 4 — INSCRIPTION
+       ===================================================== */
+    #ecran-inscription { background: white; }
+
+    /* =====================================================
+       ÉCRAN 5 — CONNEXION
+       ===================================================== */
+    #ecran-connexion { background: white; }
+
+    /* =====================================================
+       ÉCRAN 6 — DASHBOARD
+       ===================================================== */
+    #ecran-dashboard {
+      background: var(--gris-clair);
+    }
+
+    .dashboard-header {
+      background: linear-gradient(135deg, #0d0d2b, #1a0a3d);
+      padding: 20px;
+      color: white;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .dashboard-header-top {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+    }
+    .logo-dashboard { display: flex; align-items: center; gap: 10px; }
+    .logo-dashboard .icone { font-size: 30px; }
+    .logo-dashboard .textes { line-height: 1.2; }
+    .logo-dashboard .nom { font-family: 'Cinzel', serif; font-size: 14px; color: var(--or); }
+    .logo-dashboard .sous { font-size: 11px; color: #9999cc; }
+    .header-actions { display: flex; gap: 16px; font-size: 22px; position: relative; }
+    .badge-notif {
+      position: absolute;
+      top: -4px; right: 28px;
+      background: var(--rouge-sos);
+      color: white;
+      font-size: 10px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+    }
+
+    .dashboard-search {
+      display: flex; align-items: center;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 10px 14px;
+      gap: 10px;
+    }
+    .dashboard-search input {
+      background: none; border: none; outline: none;
+      color: white; font-family: 'Nunito', sans-serif;
+      font-size: 14px; flex: 1;
+    }
+    .dashboard-search input::placeholder { color: rgba(255,255,255,0.5); }
+
+    .salut-user { padding: 18px 20px 10px; font-size: 18px; font-weight: 700; }
+
+    /* Grille des fonctionnalités */
+    .grille-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 0 16px 16px;
+    }
+    .action-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      background: white;
+      border-radius: 16px;
+      padding: 16px 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s;
+      border: none;
+    }
+    .action-btn:hover { transform: translateY(-2px); }
+    .action-btn:active { transform: scale(0.95); }
+    .action-icone {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .action-label { font-size: 11px; font-weight: 700; color: #555; text-align: center; }
+
+    .action-icone.bleu    { background: #e8eeff; }
+    .action-icone.rouge   { background: #fde8e8; }
+    .action-icone.violet  { background: #f0e8ff; }
+    .action-icone.or      { background: #fff8e0; }
+    .action-icone.vert    { background: #e8f8ef; }
+    .action-icone.cyan    { background: #e0f7fa; }
+    .action-icone.rose    { background: #fce4ec; }
+    .action-icone.orange  { background: #fff3e0; }
+
+    /* Statistiques */
+    .section-stats {
+      margin: 0 16px 16px;
+      background: white;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .section-titre { font-size: 15px; font-weight: 800; margin-bottom: 14px; color: #2d2d5a; }
+    .grille-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat-item { text-align: center; }
+    .stat-valeur { font-size: 22px; font-weight: 800; color: #2d2d5a; }
+    .stat-label { font-size: 11px; color: #888; margin-top: 2px; }
+    .stat-niveau { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--or); }
+
+    /* Dernières activités */
+    .section-activites {
+      margin: 0 16px 100px;
+      background: white;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .ligne-activite {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f8;
+    }
+    .ligne-activite:last-child { border-bottom: none; }
+    .activite-icone {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .activite-info { flex: 1; }
+    .activite-titre { font-size: 14px; font-weight: 700; }
+    .activite-sous { font-size: 12px; color: #888; }
+    .activite-droite { text-align: right; }
+    .activite-statut { font-size: 12px; font-weight: 700; }
+    .activite-statut.recu { color: #1a7a40; }
+    .activite-statut.cours { color: #e65100; }
+    .activite-temps { font-size: 11px; color: #aaa; margin-top: 2px; }
+
+    /* =====================================================
+       BARRE DE NAVIGATION BASSE
+       ===================================================== */
+    .nav-basse {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: white;
+      border-top: 1px solid #e8e8f4;
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 8px 0 12px;
+      z-index: 200;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 700; color: #aaa;
+      cursor: pointer; padding: 4px 16px;
+      transition: color 0.2s;
+    }
+    .nav-item.actif { color: var(--bleu-btn); }
+    .nav-item .nav-icone { font-size: 20px; }
+
+    .nav-central {
+      width: 50px; height: 50px;
+      background: linear-gradient(135deg, var(--bleu-btn), #8b5cf6);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; color: white;
+      box-shadow: 0 4px 16px rgba(76,76,224,0.4);
+      cursor: pointer;
+      margin-top: -20px;
+      border: 3px solid white;
+    }
+
+    /* =====================================================
+       ÉCRAN — BIBLIOTHÈQUE JURIDIQUE
+       ===================================================== */
+    #ecran-bibliotheque { background: var(--gris-clair); }
+
+    .liste-pays {
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+      padding-bottom: 100px;
+    }
+    .carte-pays {
+      display: flex; align-items: center; gap: 14px;
+      background: white;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .carte-pays:hover { transform: translateX(4px); }
+    .pays-drapeau { font-size: 32px; }
+    .pays-nom { font-size: 15px; font-weight: 700; }
+    .pays-nb { font-size: 12px; color: #888; }
+    .pays-fleche { margin-left: auto; color: #ccc; }
+
+    /* =====================================================
+       ÉCRAN — CONSULTATION JURIDIQUE
+       ===================================================== */
+    #ecran-consultation { background: var(--gris-clair); }
+
+    .categories-pop {
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .section-titre-gris { font-size: 13px; font-weight: 700; color: #888; text-transform: uppercase; padding: 12px 16px 4px; }
+
+    .carte-categorie {
+      display: flex; align-items: center; gap: 14px;
+      background: white;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .carte-categorie:hover { transform: translateX(4px); background: #f8f8ff; }
+    .cat-icone {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .cat-nom { font-size: 15px; font-weight: 700; }
+    .cat-fleche { margin-left: auto; color: #ccc; }
+
+    /* =====================================================
+       ÉCRAN — EXPERTS
+       ===================================================== */
+    #ecran-experts { background: var(--gris-clair); }
+
+    .liste-experts {
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      padding-bottom: 100px;
+    }
+    .carte-expert {
+      display: flex; align-items: center; gap: 14px;
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .expert-avatar {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4c4ce0, #8b5cf6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: white;
+      flex-shrink: 0;
+    }
+    .expert-info { flex: 1; }
+    .expert-nom { font-size: 15px; font-weight: 700; }
+    .expert-domaine { font-size: 12px; color: #888; margin-top: 2px; }
+    .expert-pays { font-size: 12px; color: #aaa; }
+    .expert-note { font-size: 12px; color: var(--or); font-weight: 700; margin-top: 4px; }
+    .expert-dispo {
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 12px; font-weight: 700;
+      border: none; cursor: pointer;
+    }
+    .expert-dispo.disponible { background: #e8f8ef; color: #1a7a40; }
+    .expert-dispo.indispo { background: #f5f5f5; color: #aaa; }
+
+    /* =====================================================
+       ÉCRAN — DOSSIERS
+       ===================================================== */
+    #ecran-dossiers { background: var(--gris-clair); }
+
+    .liste-dossiers {
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      padding-bottom: 100px;
+    }
+    .carte-dossier {
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+    .dossier-id { font-size: 11px; color: #aaa; margin-bottom: 4px; }
+    .dossier-titre { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .dossier-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .dossier-avocat { font-size: 12px; color: #888; }
+    .barre-progres-wrapper { margin-top: 12px; }
+    .barre-etapes { display: flex; gap: 6px; margin-top: 8px; }
+    .etape {
+      flex: 1; height: 6px; border-radius: 3px;
+      background: #e8e8f4;
+    }
+    .etape.fait { background: var(--bleu-btn); }
+    .etape.actuel { background: var(--or); }
+
+    /* =====================================================
+       ÉCRAN — DÉTAIL DOSSIER
+       ===================================================== */
+    #ecran-detail-dossier { background: var(--gris-clair); }
+
+    .detail-section {
+      margin: 16px;
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .avocat-assigne { display: flex; align-items: center; gap: 14px; }
+    .avocat-actions { margin-left: auto; display: flex; gap: 10px; }
+    .btn-rond {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--gris-clair);
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .doc-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f8;
+    }
+    .doc-item:last-child { border-bottom: none; }
+    .doc-icone { font-size: 28px; }
+    .doc-nom { font-size: 14px; font-weight: 600; }
+    .doc-date { font-size: 12px; color: #aaa; }
+
+    /* =====================================================
+       ÉCRAN — ALERTE SOS
+       ===================================================== */
+    #ecran-alerte { background: white; }
+
+    .sos-hero {
+      text-align: center;
+      padding: 32px 24px 24px;
+    }
+    .sos-icone-grand {
+      font-size: 72px;
+      animation: pulse-rouge 1.5s infinite;
+    }
+    @keyframes pulse-rouge {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(229,57,53,0)); }
+      50% { transform: scale(1.1); filter: drop-shadow(0 0 20px rgba(229,57,53,0.5)); }
+    }
+    .sos-titre { font-size: 22px; font-weight: 800; color: #2d2d5a; margin-top: 12px; }
+    .sos-sous { font-size: 14px; color: #888; margin-top: 6px; }
+
+    /* =====================================================
+       ÉCRAN — PROFIL UTILISATEUR
+       ===================================================== */
+    #ecran-mon-profil { background: var(--gris-clair); }
+
+    .profil-hero {
+      background: linear-gradient(135deg, #0d0d2b, #1a0a3d);
+      padding: 30px 20px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: white;
+    }
+    .profil-avatar-grand {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4c4ce0, #8b5cf6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px;
+      border: 3px solid rgba(255,255,255,0.3);
+    }
+    .profil-hero-info h2 { font-size: 20px; font-weight: 700; }
+    .profil-hero-info .premium { font-size: 12px; color: var(--or); margin-top: 2px; font-weight: 600; }
+    .profil-hero-info .depuis { font-size: 12px; color: #9999cc; }
+
+    .carte-niveau {
+      margin: 16px;
+      background: linear-gradient(135deg, #fff8e0, #ffe5a0);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: var(--shadow);
+    }
+    .niveau-icone { font-size: 36px; }
+    .niveau-info h3 { font-size: 16px; font-weight: 700; color: #8a5c00; }
+    .niveau-info p  { font-size: 13px; color: #c47d00; }
+
+    .liste-options-profil {
+      margin: 0 16px;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 100px;
+    }
+    .option-profil {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 18px;
+      border-bottom: 1px solid #f0f0f8;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .option-profil:last-child { border-bottom: none; }
+    .option-profil:hover { background: #f8f8ff; }
+    .option-icone { font-size: 20px; }
+    .option-label { font-size: 15px; font-weight: 600; flex: 1; }
+    .option-fleche { color: #ccc; }
+
+    /* =====================================================
+       NOUVEAU DOSSIER (modal)
+       ===================================================== */
+    .modal-fond {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 300;
+      align-items: flex-end;
+    }
+    .modal-fond.ouvert { display: flex; }
+    .modal-contenu {
+      background: white;
+      border-radius: 24px 24px 0 0;
+      padding: 28px 24px 40px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-titre { font-size: 18px; font-weight: 800; margin-bottom: 20px; text-align: center; }
+    .modal-fermer { position: absolute; right: 20px; top: 20px; font-size: 22px; cursor: pointer; color: #888; }
+
+    /* =====================================================
+       UTILITAIRES
+       ===================================================== */
+    .centrer { text-align: center; }
+    .mt8 { margin-top: 8px; }
+    .mt16 { margin-top: 16px; }
+    .p16 { padding: 16px; }
+    .chargement-spinner {
+      display: inline-block;
+      width: 20px; height: 20px;
+      border: 3px solid rgba(76,76,224,0.2);
+      border-top-color: var(--bleu-btn);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     ÉTAT GLOBAL DE L'APPLICATION
+     On stocke tout ici pendant l'utilisation
+     ============================================================ -->
+<script>
+  // L'état global de notre application
+  const App = {
+    utilisateurConnecte: null,  // L'utilisateur connecté
+    profilChoisi: 'Membre',     // Le profil sélectionné
+    langueChoisie: 'Français',  // La langue sélectionnée
+    
+    // L'adresse du serveur backend
+    API: 'http://localhost:3000'
+  };
+</script>
+
+<!-- ============================================================
+     ÉCRAN 1 — SPLASH (page d'accueil)
+     ============================================================ -->
+<div id="ecran-splash" class="ecran actif">
+  <div class="splash-logo">⚖️</div>
+  <div class="splash-titre">MA-KATIZÔH</div>
+  <div class="splash-sous-titre">AFRILEX GLOBAL</div>
+  <p class="splash-description">
+    Un foyer — Un conseiller juridique<br />
+    <em>One Home — One Legal Advisor</em><br /><br />
+    La plateforme juridique intelligente<br />
+    au service de tous, partout dans le monde.
+  </p>
+  <div class="splash-boutons">
+    <button class="btn btn-primaire" onclick="allerVers('ecran-profil')">
+      Se connecter
+    </button>
+    <button class="btn btn-secondaire" onclick="allerVers('ecran-profil'); App.modeInscription=true">
+      Créer un compte
+    </button>
+    <div class="centrer mt8">
+      <span class="lien" style="color:#9999cc;" onclick="allerVers('ecran-profil')">
+        Découvrir la plateforme
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     ÉCRAN 2 — CHOIX DE PROFIL
+     ============================================================ -->
+<div id="ecran-profil" class="ecran">
+  <div class="header-page">
+    <span class="header-retour" onclick="allerVers('ecran-splash')">←</span>
+    <div>
+      <h2>Choisissez votre profil</h2>
+      <p style="font-size:12px;color:#9999cc;">Sélectionnez le profil qui vous correspond</p>
+    </div>
+  </div>
+
+  <div class="liste-profils">
+    <div class="carte-profil selectionne" onclick="choisirProfil(this, 'Membre')">
+      <div class="profil-icone membre">👤</div>
+      <div class="profil-info">
+        <h3>Membre</h3>
+        <p>Accédez à nos services et bénéficiez d'assistance juridique</p>
+      </div>
+    </div>
+    <div class="carte-profil" onclick="choisirProfil(this, 'Expert / Juriste')">
+      <div class="profil-icone expert">⚖️</div>
+      <div class="profil-info">
+        <h3>Expert / Juriste</h3>
+        <p>Rejoignez notre réseau d'experts partenaires</p>
+      </div>
+    </div>
+    <div class="carte-profil" onclick="choisirProfil(this, 'Organisation')">
+      <div class="profil-icone org">🏢</div>
+      <div class="profil-info">
+        <h3>Organisation / Entreprise</h3>
+        <p>Bénéficiez de nos solutions juridiques pour votre structure</p>
+      </div>
+    </div>
+    <div class="carte-profil" onclick="choisirProfil(this, 'Partenaire')">
+      <div class="profil-icone sponsor">🤝</div>
+      <div class="profil-info">
+        <h3>Partenaire / Sponsor</h3>
+        <p>Soutenez notre mission et devenez partenaire</p>
+      </div>
+    </div>
+
+    <button class="btn btn-primaire mt16" onclick="allerVers('ecran-langue')">Suivant</button>
+    <p class="centrer mt8" style="color:#888;">
+      Déjà un compte ?
+      <span class="lien" onclick="allerVers('ecran-connexion')">Se connecter</span>
+    </p>
+  </div>
+</div>
+
+<!-- ============================================================
+     ÉCRAN 3 — CHOIX DE LANGUE
+     ============================================================ -->
+<div id="ecran-langue" class="ecran">
+  <div class="header-page">
+    <span class="header-retour" onclick="allerVers('ecran-profil')">←</span>
+    <div>
+      <h2>Choisissez votre langue</h2>
+      <p style="font-size:12px;color:#9999cc;">Sélectionnez votre langue préférée</p>
+    </div>
+  </div>
+
+  <div class="liste-langues">
+    <div class="ligne-langue selectionne" onclick="choisirLangue(this, 'Français')">
+      <span class="drapeau-langue">🇫🇷</span>
+      <span>Français</span>
+      <span class="check-langue">✔️</span>
+    </div>
+    <div class="ligne-langue" onclick="choisirLangue(this, 'English')">
+      <span class="drapeau-langue">🇺🇸</span>
+      <span>English</span>
+      <span class="check-langue">✔️</span>
+    </div>
+    <div class="ligne-langue" onclick="choisirLangue(this, 'Español')">
+      <span class="drapeau-langue">🇪🇸</span>
+      <span>Español</span>
+      <span class="check-langue">✔️</span>
+    </div>
+    <div class="ligne-langue" onclick="choisirLangue(this, 'العربية')">
+      <span class="drapeau-langue">🇸🇦</span>
+      <span>العربية</span>
+      <span class="check-langue">✔️</span>
+    </div>
+    <div class="ligne-langue" onclick="choisirLangue(this, 'Português')">
+      <span class="drapeau-langue">🇵🇹</span>
+      <span>Português</span>
+      <span class="check-langue">✔️</span>
+    </div>
+
+    <button class="btn btn-primaire mt16" onclick="allerVers('ecran-inscription')">Continuer</button>
+    <p class="centrer mt8" style="color:#888;">
+      Déjà un compte ?
+      <span class="lien" onclick="allerVers('ecran-connexion')">Se connecter</span>
+    </p>
+  </div>
+</div>
+
+<!-- ============================================================
+     ÉCRAN 4 — INSCRIPTION
+     ============================================================ -->
+<div id="ecran-inscription" class="ecran">
+  <div class="header-page">
+    <span class="header-retour" onclick="allerVers('ecran-langue')">←</span>
+    <div>
+      <h2>Bienvenue sur MA-KATIZÔH</h2>
+      <p style="font-size:12px;color:#9999cc;">Créez votre compte — Rejoignez notre communauté mondiale</p>
+    </div>
+  </div>
+
+  <div class="formulaire">
+    <div id="msg-inscription" class="message-retour"></div>
+
+    <div>
+      <label class="champ-label">Nom complet</label>
+      <input type="text" id="ins-nom" class="champ-input" placeholder="Jean Kouassi" />
+    </div>
+    <div>
+      <label class="champ-label">Email</label>
+      <input type="email" id="ins-email" class="champ-input" placeholder="vous@example.com" />
+    </div>
+    <div>
+      <label class="champ-label">Téléphone</label>
+      <input type="tel" id="ins-telephone" class="champ-input" placeholder="+225 07 00 00 00" />
+    </div>
+    <div>
+      <label class="champ-label">Mot de passe</label>
+      <input type="password" id="ins-mdp" class="champ-input" placeholder="••••••••" />
+    </div>
+
+    <p style="font-size:12px;color:#888;">
+      ✅ J'accepte les
+      <span class="lien">Conditions d'utilisation</span>
+      et la
+      <span class="lien">Politique de confidentialité</span>
+    </p>
+
+    <!-- Ce bouton appelle la fonction inscrireUtilisateur() quand on clique -->
+    <button class="btn btn-primaire" onclick="inscrireUtilisateur()">
+      Créer mon compte
+    </button>
+
+    <p class="centrer mt8" style="color:#888;">
+      Déjà un compte ?
+      <span class="lien" onclick="allerVers('ecran-connexion')">Se connecter</span>
+    </p>
+  </div>
+</div>
+
+<!-- ============================================================
+     ÉCRAN 5 — CONNEXION
+     ============================================================ -->
+<div id="ecran-connexion" class="ecran">
+  <div class="header-page">
+    <span class="header-retour" onclick="allerVers('ecran-splash')">←</span>
+    <div>
+      <h2>Se connecter</h2>
+      <p style="font-size:12px;color:#9999cc;">Accédez à votre espace juridique</p>
+    </div>
+  </div>
+
+  <div class="formulaire">
+    <div id="msg-connexion" class="message-retour"></div>
+
+    <div>
+      <label class="champ-label">Email</label>
+      <input type="email" id="con-email" class="champ-input" placeholder="vous@example.com" value="jean@example.com" />
+    </div>
+    <div>
+      <label class="champ-label">Mot de passe</label>
+      <input type="password" id="con-mdp" class="champ-input" placeholder="••••••••" value="password123" />
+    </div>
+
+    <p style="font-size:12px;color:#aaa;">
+      💡 Compte de test : <strong>jean@example.com</strong> / <strong>password123</strong>
+    </p>
+
+    <!-- Ce bouton appelle la fonction connecterUtilisateur() -->
+    <button class="btn btn-primaire" onclick="connecterUtilisateur()">
+      Se connecter
+    </button>
+
+    <p class="centrer mt8" style="color:#888;">
+      Pas encore de compte ?
+      <span class="lien" onclick="allerVers('ecran-inscription')">Créer un compte</span>
+    </p>
+  </div>
+</div>
+
+<!-- ============================================================
+     ÉCRAN 6 — DASHBOARD (tableau de bord principal)
+     ============================================================ -->
+<div id="ecran-dashboard" class="ecran">
+  <!-- En-tête avec logo et recherche -->
+  <div class="dashboard-header">
+    <div class="dashboard-header-top">
+      <div class="logo-dashboard">
+        <span class="icone">⚖️</span>
+        <div class="textes">
+          <div class="nom">MA-KATIZÔH</div>
+          <div class="sous">AFRILEX GLOBAL</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span>🔔</span>
+        <span class="badge-notif">3</span>
+        <span>💬</span>
+      </div>
+    </div>
+    <div class="dashboard-search">
+      <span>🔍</span>
+      <input type="text" placeholder="Rechercher une loi, un article, une procédure..." />
+    </div>
+  </div>
+
+  <!-- Salutation dynamique -->
+  <p class="salut-user" id="salut-utilisateur">Bonjour 👋</p>
+  <p style="padding:0 20px 12px;color:#888;font-size:14px;">Que pouvons-nous faire pour vous aujourd'hui ?</p>
+
+  <!-- Grille des 8 fonctionnalités principales -->
+  <div class="grille-actions">
+    <button class="action-btn" onclick="allerVers('ecran-consultation')">
+      <div class="action-icone bleu">📋</div>
+      <span class="action-label">Consultation</span>
+    </button>
+    <button class="action-btn" onclick="allerVers('ecran-alerte')">
+      <div class="action-icone rouge">🚨</div>
+      <span class="action-label">Alerte juridique</span>
+    </button>
+    <button class="action-btn" onclick="allerVers('ecran-experts')">
+      <div class="action-icone violet">👨‍⚖️</div>
+      <span class="action-label">Experts</span>
+    </button>
+    <button class="action-btn" onclick="allerVers('ecran-dossiers')">
+      <div class="action-icone or">📁</div>
+      <span class="action-label">Dossiers</span>
+    </button>
+    <button class="action-btn">
+      <div class="action-icone vert">💰</div>
+      <span class="action-label">Fonds d'entraide</span>
+    </button>
+    <button class="action-btn" onclick="allerVers('ecran-bibliotheque')">
+      <div class="action-icone cyan">📚</div>
+      <span class="action-label">Bibliothèque</span>
+    </button>
+    <button class="action-btn">
+      <div class="action-icone rose">👥</div>
+      <span class="action-label">Communauté</span>
+    </button>
+    <button class="action-btn">
+      <div class="action-icone orange">🎓</div>
+      <span class="action-label">Formations</span>
+    </button>
+  </div>
+
+  <!-- Statistiques utilisateur -->
+  <div class="section-stats">
+    <p class="section-titre">Mes statistiques</p>
+    <div class="grille-stats">
+      <div class="stat-item">
+        <div class="stat-valeur" id="stat-consultations">—</div>
+        <div class="stat-label">Consultations</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-valeur" id="stat-dossiers">—</div>
+        <div class="stat-label">Dossiers</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-valeur" id="stat-points">—</div>
+        <div class="stat-label">Points</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-niveau" id="stat-niveau">—</div>
+        <div class="stat-label">Niveau</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dernières activités -->
+  <div class="section-activites">
+    <p class="section-titre">Dernières activités</p>
+    <div id="liste-activites">
+      <!-- Rempli dynamiquement par JavaScript -->
+      <p style="color:#aaa;text-align:center;padding:20px;">
+        <span class="chargement-spinner"></span> Chargement...
+      </p>
+    </div>
+  </div>
+
+  <!-- Barre de navigation basse -->
+  <nav class="nav-basse">
+    <div class="nav-item actif" onclick="allerVers('ecran-dashboard')">
+      <span class="nav-icone">🏠</span>
+      <span>Accueil</span>
+    </div>
+    <div class="nav-item" onclick="allerVers('ecran-consultation')">
+      <span class="nav-icone">📋</span>
+      <span>Consultation</span>
+    </div>
+    <div class="nav-central" onclick="ouvrirModalNouveauDossier()">+</div>
+    <div class="nav-item" onclick="allerVers('ecran-dossiers')">
+      <span class="nav-icone">💬</span>
+      <span>Dossiers</span>
+    </div>
+    <div class="nav-item" onclick="allerVers('ecran-mon-profil')">
+      <span class="nav-icone">👤</span>
+      <span>Profil</span>
+    </div>
+  </nav>
+</div>
+
+<!-- ============================================================
+     ÉCRAN — BIBLIOTHÈQUE JURIDIQUE
+     ============================================================ -->
+<div id="ecran-bibliotheque" class="ecran">
+  <div class="header-page">
+    <span class="header-retour" onclick="allerVers('ecran-dashboard')">←</span>
+    <h2>Bibliothèque juridique</h2>
+  </div>
+
+  <div style="padding:16px;">
+    <div class="dashboard-search" style="background:#f0f0f8;border-color:#e0e0f0;">
+      <span style="color:#aaa;">🔍</span>
+      <input type="text" placeholder="Rechercher une loi, un article..." style="background:none;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;width:100%;" />
+    </div>
+  </div>
+
+  <div class="liste-pays" id="liste-pays-lois">
+    <!-- Rempli dynamiquement -->
+    <p style="color:#aaa;text-align:center;padding:20px;">
+      <span class="chargement-spinner"></span> Chargement des pays...
+    </p>
+  </div>
+
+  <nav class="nav-basse">
+    <div class="nav-item" onclick="allerVers('ecran-dashboard')"><span class="nav-icone">🏠</span><span>Accueil</span></div>
+    <div class="nav-item actif" onclick="allerVers('ecran-bibliotheque')"><span class="nav-icone">📚</span><span>Bibliothèque</span></div>
+    <div class="nav-central" onclick="ouvrirModalNouveauDossier()">+</div>
+    <div class="nav-item" onclick="allerVers('ecran-dossiers')"><span class="nav-icone">💬</span><span>Dossiers</span></div>
+    <div class="nav-item" onclick="allerVers('ecran-mon-profil')"><span class="nav-icone">👤</span><span>Profil</span></div>
+  </nav>
+</div>
+
+<!-- ============================================================
+     ÉCRAN — CONSULTATION JURIDIQUE
+     ============================================================ -->
+<div id="ecran-consultation" class="ecran">
+  <div class="header-page">
+    <span class="header-retour" onclick="allerVers('ecran-dashboard')">←</span>
+    <h2>Consultation juridique</h2>
+  </div>
+
+  <div style="padding:16px;">
+    <div class="dashboard-search" style="background:#f0f0f8;border-color:#e0e0f0;">
+      <span style="color:#aaa;">🔍</span>
+      <input type="text" placeholder="Rechercher une loi, un article..." style="background:none;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;width:100%;" />
+    </div>
+  </div>
+
+  <p class="section-titre-gris">Catégories populaires</p>
+
+  <div class="categories-pop" style="padding-bottom:100px;">
+    <div class="carte-categorie" onclick="demanderConsultation('Droit civil')">
+      <div class="cat-icone" style="background:#e8eeff;">⚖️</div>
+      <span class="cat-nom">Droit civil</span>
+      <span class="cat-fleche">›</span>
+    </div>
+    <div class="carte-categorie" onclick="demanderConsultation('Droit du travail')">
+      <div class="cat-icone" style="background:#fff3e0;">👷</div>
+      <span class="cat-nom">Droit du travail</span>
+      <span class="cat-fleche">›</span>
+    </div>
+    <div class="carte-categorie" onclick="demanderConsultation('Droit des affaires')">
+      <div class="cat-icone" style="background:#e8f8ef;">💼</div>
+      <span class="cat-nom">Droit des affaires</span>
+      <span class="cat-fleche">›</span>
+    </div>
+    <div class="carte-categorie" onclick="demanderConsultation('Droit de la famille')">
+      <div class="cat-icone" style="background:#fce4ec;">👨‍👩‍👧</div>
+      <span class="cat-nom">Droit de la famille</span>
+      <span class="cat-fleche">›</span>
+    </div>
+    <div class="carte-categorie" onclick="demanderConsultation('Droit foncier')">
+      <div class="cat-icone" style="background:#f3e5f5;">🏡</div>
+      <span class="cat-nom">Droit foncier</span>
+      <span class="cat-fleche">›</span>
+    </div>
+    <div class="carte-categorie" onclick="demanderConsultation('Droit pénal')">
+      <div class="cat-icone" style="background:#fde8e8;">🔒</div>
+      <span class="cat-nom">Droit pénal</span>
+      <span class="cat-fleche">›</span>
+    </div>
+    <div class="carte-categorie" onclick="allerVers('ecran-experts')">
+      <div class="cat-icone" style="background:#e0f7fa;">➕</div>
+      <span class="cat-nom">Plus de catégories</span>
+      <span class="cat-fleche">›</span>
+    </div>
+  </div>
+
+  <nav class="nav-basse">
+    <div class="nav-item" onclick="allerVers('ecran-dashboard')"><span class="nav-icone">🏠</span><span>Accueil</span></div>
+    <div class="nav-item actif"><span class="nav-icone">📋</span><span>Consultation</span></div>
+    <div class="nav-central" onclick="ouvrirModalNouveauDossier()">+</div>
+    <div class="nav-item" onclick="allerVers('ecran-dossiers')"><span class="nav-icone">💬</span><span>Dossiers</span></div>
+    <div class="nav-item" onclick="allerVers('ecran-mon-profil')"><span class="nav-icone">👤</span><span>Profil</span></div>
+  </nav>
+</div>
+
+<!-- ============================================================
+     ÉCRAN — EXPERTS
+     ============================================================ -->
+<div id="ecran-experts" class="ecran">
+  <div class="header-page">
+    <span class="header-retour" onclick="allerVers('ecran-dashboard')">←</span>
+    <h2>Experts disponibles</h2>
+  </div>
+
+  <div style="padding:16px;">
+    <div class="dashboard-search" style="background:#f0f0f8;border-color:#e0e0f0;">
+      <span style="color:#aaa;">🔍</span>
+      <input type="text" placeholder="Rechercher un expert..." style="background:none;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;width:100%;" id="search-expert" oninput="filtrerExperts()" />
+    </div>
+  </div>
+
+  <div class="liste-experts" id="liste-experts-affichage">
+    <p style="color:#aaa;text-align:center;padding:20px;">
+      <span class="chargement-spinner"></span> Chargement des experts...
+    </p>
+  </div>
+
+  <nav class="nav-basse">
+    <div class="nav-item" onclick="allerVers('ecran-dashboard')"><span class="nav-icone">🏠</span><span>Accueil</span></div>
+    <div class="nav-item" onclick="allerVers('ecran-consultation')"><span class="nav-icone">📋</span><span>Consultation</span></div>
+    <div class="nav-central" onclick="ouvrirModalNouveauDossier()">+</div>
+    <div class="nav-item" onclick="allerVers('ecran-dossiers')"><span class="nav-icone">💬</span><span>Dossiers</span></div>
+    <div class="nav-item actif" onclick="allerVers('ecran-mon-profil')"><span class="nav-icone">👤</span><span>Profil</span></div>
+  </nav>
+</div>
+
+<!-- ============================================================
+     ÉCRAN — DOSSIERS
+     ============================================================ -->
+<div id="ecran-dossiers" class="ecran">
+  <div class="header-page">
+    <span class="header-retour" onclick="allerVers('ecran-dashboard')">←</span>
+    <h2>Mes dossiers</h2>
+    <div class="header-icones">
+      <span onclick="ouvrirModalNouveauDossier()" style="cursor:pointer;">➕</span>
+    </div>
+  </div>
+
+  <div class="liste-dossiers" id="liste-dossiers-affichage">
+    <p style="color:#aaa;text-align:center;padding:20px;">
+      <span class="chargement-spinner"></span> Chargement des dossiers...
+    </p>
+  </div>
+
+  <nav class="nav-basse">
+    <div class="nav-item" onclick="allerVers('ecran-dashboard')"><span class="nav-icone">🏠</span><span>Accueil</span></div>
+    <div class="nav-item" onclick="allerVers('ecran-consultation')"><span class="nav-icone">📋</span><span>Consultation</span></div>
+    <div class="nav-central" onclick="ouvrirModalNouveauDossier()">+</div>
+    <div class="nav-item actif"><span class="nav-icone">💬</span><span>Dossiers</span></div>
+    <div class="nav-item" onclick="allerVers('ecran-mon-profil')"><span class="nav-icone">👤</span><span>Profil</span></div>
+  </nav>
+</div>
+
+<!-- ============================================================
+     ÉCRAN — DÉTAIL DOSSIER
+     ============================================================ -->
+<div id="ecran-detail-dossier" class="ecran">
+  <div class="header-page">
+    <span class="header-retour" onclick="allerVers('ecran-dossiers')">←</span>
+    <h2 id="detail-titre-header">Dossier</h2>
+    <div class="header-icones"><span>⋯</span></div>
+  </div>
+
+  <div class="detail-section">
+    <p style="color:#aaa;font-size:12px;" id="detail-id-dossier"></p>
+    <h3 id="detail-titre-dossier" style="font-size:17px;margin:6px 0 12px;"></h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <span class="badge badge-bleu" id="detail-statut"></span>
+      <span style="font-size:12px;color:#aaa;" id="detail-date-ouverture"></span>
+    </div>
+
+    <!-- Barre de progression -->
+    <div class="barre-progres-wrapper" id="detail-etapes"></div>
+  </div>
+
+  <div class="detail-section">
+    <p class="section-titre">Avocat assigné</p>
+    <div class="avocat-assigne">
+      <div class="expert-avatar">👨‍⚖️</div>
+      <div>
+        <div style="font-weight:700;" id="detail-avocat-nom"></div>
+        <div style="font-size:12px;color:#888;" id="detail-avocat-domaine"></div>
+      </div>
+      <div class="avocat-actions">
+        <button class="btn-rond">💬</button>
+        <button class="btn-rond">📞</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-section" style="margin-bottom:100px;">
+    <p class="section-titre">Documents</p>
+    <div id="detail-documents"></div>
+    <button class="btn btn-secondaire" style="color:var(--bleu-btn);border-color:var(--bleu-btn);margin-top:12px;">
+      ➕ Ajouter un document
+    </button>
+  </div>
+
+  <div style="position:fixed;bottom:20px;left:16px;right:16px;">
+    <button class="btn btn-primaire" onclick="allerVers('ecran-dossiers')">
+      Voir les actions du dossier
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     ÉCRAN — ALERTE SOS
+     ============================================================ -->
+<div id="ecran-alerte" class="ecran">
+  <div class="header-page">
+    <span class="header-retour" onclick="allerVers('ecran-dashboard')">←</span>
+    <h2>Alerte juridique (SOS)</h2>
+    <div class="header-icones"><span>🔔</span></div>
+  </div>
+
+  <div class="sos-hero">
+    <div class="sos-icone-grand">🚨</div>
+    <h2 class="sos-titre">Décrivez votre situation</h2>
+    <p class="sos-sous">Notre équipe et la communauté<br />vous porteront assistance.</p>
+  </div>
+
+  <div class="formulaire" style="padding-top:0;padding-bottom:100px;">
+    <div id="msg-alerte" class="message-retour"></div>
+
+    <div>
+      <label class="champ-label">Type de problème</label>
+      <select id="alerte-type" class="champ-input champ-select">
+        <option value="">Sélectionner...</option>
+        <option>Licenciement abusif</option>
+        <option>Litige foncier</option>
+        <option>Violence / Harcèlement</option>
+        <option>Arnaque / Fraude</option>
+        <option>Problème familial</option>
+        <option>Autre urgence juridique</option>
+      </select>
+    </div>
+    <div>
+      <label class="champ-label">Décrivez votre situation</label>
+      <textarea id="alerte-description" class="champ-input champ-textarea"
+        placeholder="Expliquez votre situation en détail..."></textarea>
+    </div>
+    <button class="btn btn-rouge" onclick="envoyerAlerte()">
+      🚨 Envoyer l'alerte
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     ÉCRAN — MON PROFIL
+     ============================================================ -->
+<div id="ecran-mon-profil" class="ecran">
+  <div class="header-page" style="justify-content:space-between;">
+    <span class="header-retour" onclick="allerVers('ecran-dashboard')">←</span>
+    <h2>Profil</h2>
+    <span>⚙️</span>
+  </div>
+
+  <div class="profil-hero">
+    <div class="profil-avatar-grand">👤</div>
+    <div class="profil-hero-info">
+      <h2 id="profil-nom"></h2>
+      <p class="premium">Membre Premium</p>
+      <p class="depuis" id="profil-depuis"></p>
+    </div>
+  </div>
+
+  <div class="carte-niveau">
+    <div class="niveau-icone">👑</div>
+    <div class="niveau-info">
+      <h3 id="profil-niveau-texte">Niveau Gold</h3>
+      <p id="profil-points-texte">2 560 points</p>
+    </div>
+  </div>
+
+  <div class="liste-options-profil">
+    <div class="option-profil">
+      <span class="option-icone">👤</span>
+      <span class="option-label">Mes informations</span>
+      <span class="option-fleche">›</span>
+    </div>
+    <div class="option-profil">
+      <span class="option-icone">💰</span>
+      <span class="option-label">Mes adhésions aux fonds</span>
+      <span class="option-fleche">›</span>
+    </div>
+    <div class="option-profil" onclick="allerVers('ecran-dossiers')">
+      <span class="option-icone">📁</span>
+      <span class="option-label">Mes dossiers</span>
+      <span class="option-fleche">›</span>
+    </div>
+    <div class="option-profil">
+      <span class="option-icone">🤝</span>
+      <span class="option-label">Mes contributions</span>
+      <span class="option-fleche">›</span>
+    </div>
+    <div class="option-profil">
+      <span class="option-icone">🏆</span>
+      <span class="option-label">Mes récompenses</span>
+      <span class="option-fleche">›</span>
+    </div>
+    <div class="option-profil" onclick="seDeconnecter()">
+      <span class="option-icone">🚪</span>
+      <span class="option-label" style="color:#e53935;">Se déconnecter</span>
+      <span class="option-fleche" style="color:#e53935;">›</span>
+    </div>
+  </div>
+
+  <nav class="nav-basse">
+    <div class="nav-item" onclick="allerVers('ecran-dashboard')"><span class="nav-icone">🏠</span><span>Accueil</span></div>
+    <div class="nav-item" onclick="allerVers('ecran-consultation')"><span class="nav-icone">📋</span><span>Consultation</span></div>
+    <div class="nav-central" onclick="ouvrirModalNouveauDossier()">+</div>
+    <div class="nav-item" onclick="allerVers('ecran-dossiers')"><span class="nav-icone">💬</span><span>Dossiers</span></div>
+    <div class="nav-item actif"><span class="nav-icone">👤</span><span>Profil</span></div>
+  </nav>
+</div>
+
+<!-- ============================================================
+     MODAL — NOUVEAU DOSSIER / NOUVELLE CONSULTATION
+     ============================================================ -->
+<div id="modal-nouveau" class="modal-fond" onclick="fermerModal(event)">
+  <div class="modal-contenu">
+    <p class="modal-titre">➕ Nouvelle action</p>
+
+    <div id="msg-modal" class="message-retour" style="margin-bottom:16px;"></div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <label class="champ-label">Type d'action</label>
+        <select id="modal-type" class="champ-input champ-select" onchange="afficherChampsModal()">
+          <option value="dossier">📁 Nouveau dossier</option>
+          <option value="consultation">📋 Nouvelle consultation</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="champ-label">Titre</label>
+        <input type="text" id="modal-titre" class="champ-input" placeholder="Ex: Litige foncier - Terrain familial" />
+      </div>
+
+      <div id="champ-domaine">
+        <label class="champ-label">Domaine juridique</label>
+        <select id="modal-domaine" class="champ-input champ-select">
+          <option>Droit civil</option>
+          <option>Droit du travail</option>
+          <option>Droit des affaires</option>
+          <option>Droit de la famille</option>
+          <option>Droit foncier</option>
+          <option>Droit pénal</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="champ-label">Description</label>
+        <textarea id="modal-description" class="champ-input champ-textarea"
+          placeholder="Décrivez votre situation..."></textarea>
+      </div>
+
+      <button class="btn btn-primaire" onclick="soumettreModal()">
+        Enregistrer
+      </button>
+      <button class="btn btn-secondaire" style="color:#888;border-color:#ddd;" onclick="fermerModalDirect()">
+        Annuler
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TOUT LE JAVASCRIPT — Le "cerveau" du frontend
+     ============================================================ -->
+<script>
+// ---- NAVIGATION ENTRE LES ÉCRANS ----
+function allerVers(idEcran) {
+  // Cacher tous les écrans
+  document.querySelectorAll('.ecran').forEach(e => e.classList.remove('actif'));
+  // Afficher le bon écran
+  document.getElementById(idEcran).classList.add('actif');
+  // Remonter en haut de la page
+  window.scrollTo(0, 0);
+
+  // Charger les données selon l'écran
+  if (idEcran === 'ecran-dashboard') chargerDashboard();
+  if (idEcran === 'ecran-experts')   chargerExperts();
+  if (idEcran === 'ecran-dossiers')  chargerDossiers();
+  if (idEcran === 'ecran-bibliotheque') chargerBibliotheque();
+  if (idEcran === 'ecran-mon-profil') afficherProfil();
+}
+
+// ---- AFFICHER UN MESSAGE (succès / erreur / chargement) ----
+function afficherMessage(idElement, type, texte) {
+  const el = document.getElementById(idElement);
+  el.className = `message-retour visible ${type}`;
+  el.innerHTML = texte;
+}
+function cacherMessage(idElement) {
+  const el = document.getElementById(idElement);
+  el.className = 'message-retour';
+}
+
+// ====================================================
+// FONCTIONS D'AUTHENTIFICATION
+// ====================================================
+
+// Choisir un profil (Membre, Expert, etc.)
+function choisirProfil(element, profil) {
+  document.querySelectorAll('.carte-profil').forEach(c => c.classList.remove('selectionne'));
+  element.classList.add('selectionne');
+  App.profilChoisi = profil;
+}
+
+// Choisir une langue
+function choisirLangue(element, langue) {
+  document.querySelectorAll('.ligne-langue').forEach(l => l.classList.remove('selectionne'));
+  element.classList.add('selectionne');
+  App.langueChoisie = langue;
+}
+
+// INSCRIPTION — appelle le backend
+async function inscrireUtilisateur() {
+  // Récupérer les valeurs des champs
+  const nom       = document.getElementById('ins-nom').value.trim();
+  const email     = document.getElementById('ins-email').value.trim();
+  const telephone = document.getElementById('ins-telephone').value.trim();
+  const motdepasse = document.getElementById('ins-mdp').value;
+
+  // Vérification simple
+  if (!nom || !email || !motdepasse) {
+    afficherMessage('msg-inscription', 'erreur', '⚠️ Veuillez remplir tous les champs obligatoires.');
+    return;
+  }
+
+  // Afficher "chargement..."
+  afficherMessage('msg-inscription', 'chargement', '<span class="chargement-spinner"></span> Création du compte...');
+
+  try {
+    // On envoie les données AU SERVEUR (POST = envoyer)
+    const reponse = await fetch(`${App.API}/inscription`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nom, email, telephone, motdepasse, profil: App.profilChoisi })
+    });
+
+    const resultat = await reponse.json();
+
+    if (resultat.succes) {
+      // Succès ! On mémorise l'utilisateur connecté
+      App.utilisateurConnecte = resultat.utilisateur;
+      afficherMessage('msg-inscription', 'succes', '✅ Compte créé ! Bienvenue sur MA-KATIZÔH !');
+      setTimeout(() => allerVers('ecran-dashboard'), 1500);
+    } else {
+      afficherMessage('msg-inscription', 'erreur', `❌ ${resultat.message}`);
+    }
+  } catch (erreur) {
+    // Si le serveur n'est pas allumé, on affiche une erreur
+    afficherMessage('msg-inscription', 'erreur',
+      '⚠️ Impossible de contacter le serveur.<br>Assurez-vous que <strong>node server.js</strong> tourne dans votre terminal.');
+  }
+}
+
+// CONNEXION — appelle le backend
+async function connecterUtilisateur() {
+  const email     = document.getElementById('con-email').value.trim();
+  const motdepasse = document.getElementById('con-mdp').value;
+
+  if (!email || !motdepasse) {
+    afficherMessage('msg-connexion', 'erreur', '⚠️ Veuillez remplir email et mot de passe.');
+    return;
+  }
+
+  afficherMessage('msg-connexion', 'chargement', '<span class="chargement-spinner"></span> Connexion en cours...');
+
+  try {
+    // POST /login → vérifie les identifiants
+    const reponse = await fetch(`${App.API}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, motdepasse })
+    });
+
+    const resultat = await reponse.json();
+
+    if (resultat.succes) {
+      App.utilisateurConnecte = resultat.utilisateur;
+      afficherMessage('msg-connexion', 'succes', `✅ Bienvenue, ${resultat.utilisateur.nom} !`);
+      setTimeout(() => allerVers('ecran-dashboard'), 1000);
+    } else {
+      afficherMessage('msg-connexion', 'erreur', '❌ Email ou mot de passe incorrect.');
+    }
+  } catch (erreur) {
+    afficherMessage('msg-connexion', 'erreur',
+      '⚠️ Impossible de contacter le serveur.<br>Lancez <strong>node server.js</strong> dans votre terminal.');
+  }
+}
+
+// Se déconnecter
+function seDeconnecter() {
+  App.utilisateurConnecte = null;
+  allerVers('ecran-splash');
+}
+
+// ====================================================
+// DASHBOARD
+// ====================================================
+
+async function chargerDashboard() {
+  if (!App.utilisateurConnecte) return;
+
+  // Afficher le prénom
+  document.getElementById('salut-utilisateur').textContent =
+    `Bonjour, ${App.utilisateurConnecte.nom} 👋`;
+
+  try {
+    // GET /dashboard/:id → récupérer les stats
+    const reponse = await fetch(`${App.API}/dashboard/${App.utilisateurConnecte.id}`);
+    const data = await reponse.json();
+
+    // Mettre à jour les statistiques
+    document.getElementById('stat-consultations').textContent = data.stats.consultations;
+    document.getElementById('stat-dossiers').textContent = data.stats.dossiers;
+    document.getElementById('stat-points').textContent = data.stats.points.toLocaleString();
+    document.getElementById('stat-niveau').innerHTML = `👑 ${data.stats.niveau}`;
+
+    // Afficher les dernières activités
+    const listeEl = document.getElementById('liste-activites');
+    if (data.dernieresActivites.length === 0) {
+      listeEl.innerHTML = '<p style="color:#aaa;text-align:center;padding:20px;">Aucune activité pour l\'instant.</p>';
+    } else {
+      listeEl.innerHTML = data.dernieresActivites.map(activite => `
+        <div class="ligne-activite">
+          <div class="activite-icone" style="background:${activite.typeActivite==='consultation'?'#e8eeff':'#fff3e0'};">
+            ${activite.typeActivite === 'consultation' ? '📋' : '📁'}
+          </div>
+          <div class="activite-info">
+            <div class="activite-titre">${activite.titre || activite.type || 'Activité'}</div>
+            <div class="activite-sous">${activite.type || activite.domaine || ''}</div>
+          </div>
+          <div class="activite-droite">
+            <div class="activite-statut ${activite.statut==='Réponse reçue'?'recu':'cours'}">
+              ${activite.statut || 'En cours'}
+            </div>
+            <div class="activite-temps">${activite.date || ''}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+  } catch (e) {
+    document.getElementById('liste-activites').innerHTML =
+      '<p style="color:#e53935;text-align:center;padding:20px;">⚠️ Serveur non accessible. Lancez <strong>node server.js</strong></p>';
+  }
+}
+
+// ====================================================
+// EXPERTS
+// ====================================================
+
+let tousLesExperts = [];
+
+async function chargerExperts() {
+  try {
+    const reponse = await fetch(`${App.API}/experts`);
+    tousLesExperts = await reponse.json();
+    afficherExperts(tousLesExperts);
+  } catch (e) {
+    document.getElementById('liste-experts-affichage').innerHTML =
+      '<p style="color:#e53935;text-align:center;padding:20px;">⚠️ Serveur non accessible.</p>';
+  }
+}
+
+function afficherExperts(experts) {
+  const conteneur = document.getElementById('liste-experts-affichage');
+  conteneur.innerHTML = experts.map(ex => `
+    <div class="carte-expert">
+      <div class="expert-avatar">${ex.nom.includes('Diop') ? '👨🏿' : ex.nom.includes('Yao') ? '👩🏿' : ex.nom.includes('Mensah') ? '👨🏿' : '👩🏽'}</div>
+      <div class="expert-info">
+        <div class="expert-nom">${ex.nom}</div>
+        <div class="expert-domaine">${ex.domaine}</div>
+        <div class="expert-pays">📍 ${ex.pays}</div>
+        <div class="expert-note">⭐ ${ex.note}</div>
+      </div>
+      <button class="expert-dispo ${ex.disponible ? 'disponible' : 'indispo'}">
+        ${ex.disponible ? 'Disponible' : 'Occupé'}
+      </button>
+    </div>
+  `).join('');
+}
+
+function filtrerExperts() {
+  const recherche = document.getElementById('search-expert').value.toLowerCase();
+  const filtre = tousLesExperts.filter(ex =>
+    ex.nom.toLowerCase().includes(recherche) ||
+    ex.domaine.toLowerCase().includes(recherche) ||
+    ex.pays.toLowerCase().includes(recherche)
+  );
+  afficherExperts(filtre);
+}
+
+// ====================================================
+// DOSSIERS
+// ====================================================
+
+async function chargerDossiers() {
+  if (!App.utilisateurConnecte) return;
+
+  try {
+    const reponse = await fetch(`${App.API}/dossiers/${App.utilisateurConnecte.id}`);
+    const dossiers = await reponse.json();
+
+    const conteneur = document.getElementById('liste-dossiers-affichage');
+    if (dossiers.length === 0) {
+      conteneur.innerHTML = `
+        <div style="text-align:center;padding:40px 20px;">
+          <div style="font-size:50px;margin-bottom:12px;">📁</div>
+          <p style="color:#888;">Aucun dossier pour l'instant</p>
+          <button class="btn btn-primaire" style="max-width:240px;margin:16px auto 0;" onclick="ouvrirModalNouveauDossier()">
+            ➕ Créer un dossier
+          </button>
+        </div>`;
+    } else {
+      conteneur.innerHTML = dossiers.map(d => `
+        <div class="carte-dossier" onclick="voirDetailDossier(${JSON.stringify(d).replace(/"/g, '&quot;')})">
+          <div class="dossier-id">${d.id}</div>
+          <div class="dossier-titre">${d.titre}</div>
+          <div class="dossier-info">
+            <span class="badge badge-bleu">${d.statut}</span>
+            <span class="dossier-avocat">Ouvert le ${d.dateOuverture}</span>
+          </div>
+          <div class="barre-progres-wrapper">
+            <div class="barre-etapes">
+              ${(d.etapes || []).map((etape, i) => `
+                <div class="etape ${i < 2 ? 'fait' : i === 2 ? 'actuel' : ''}"></div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+  } catch (e) {
+    document.getElementById('liste-dossiers-affichage').innerHTML =
+      '<p style="color:#e53935;text-align:center;padding:20px;">⚠️ Serveur non accessible.</p>';
+  }
+}
+
+// Voir le détail d'un dossier
+function voirDetailDossier(dossier) {
+  // Remplir les informations du dossier dans l'écran détail
+  document.getElementById('detail-titre-header').textContent = 'Dossier ' + dossier.id;
+  document.getElementById('detail-id-dossier').textContent = dossier.id;
+  document.getElementById('detail-titre-dossier').textContent = dossier.titre;
+  document.getElementById('detail-statut').textContent = dossier.statut;
+  document.getElementById('detail-date-ouverture').textContent = 'Ouvert le ' + dossier.dateOuverture;
+  document.getElementById('detail-avocat-nom').textContent = dossier.avocat || 'À assigner';
+  document.getElementById('detail-avocat-domaine').textContent = (dossier.domaine || '') + ' · ' + (dossier.pays || 'Côte d\'Ivoire');
+
+  // Étapes
+  const etapesEl = document.getElementById('detail-etapes');
+  if (dossier.etapes) {
+    etapesEl.innerHTML = `
+      <div style="display:flex;gap:6px;margin-top:12px;font-size:11px;justify-content:space-between;">
+        ${dossier.etapes.map((e, i) => `<span style="color:${i < 2 ? 'var(--bleu-btn)' : i===2?'var(--or)':'#ccc'};font-weight:700;">${e}</span>`).join('')}
+      </div>
+      <div class="barre-etapes" style="margin-top:6px;">
+        ${dossier.etapes.map((_, i) => `<div class="etape ${i < 2 ? 'fait' : i === 2 ? 'actuel' : ''}"></div>`).join('')}
+      </div>
+    `;
+  }
+
+  // Documents
+  const docsEl = document.getElementById('detail-documents');
+  if (dossier.documents && dossier.documents.length > 0) {
+    docsEl.innerHTML = dossier.documents.map(doc => `
+      <div class="doc-item">
+        <span class="doc-icone">${doc.nom.endsWith('.pdf') ? '📄' : '🗜️'}</span>
+        <div>
+          <div class="doc-nom">${doc.nom}</div>
+          <div class="doc-date">${doc.date}</div>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    docsEl.innerHTML = '<p style="color:#aaa;font-size:14px;">Aucun document pour l\'instant</p>';
+  }
+
+  allerVers('ecran-detail-dossier');
+}
+
+// ====================================================
+// BIBLIOTHÈQUE JURIDIQUE
+// ====================================================
+
+async function chargerBibliotheque() {
+  try {
+    const reponse = await fetch(`${App.API}/lois`);
+    const lois = await reponse.json();
+
+    const conteneur = document.getElementById('liste-pays-lois');
+    conteneur.innerHTML = lois.map(pays => `
+      <div class="carte-pays">
+        <span class="pays-drapeau">${pays.drapeau}</span>
+        <div>
+          <div class="pays-nom">${pays.pays}</div>
+          <div class="pays-nb">${pays.nbTextes.toLocaleString()} textes</div>
+        </div>
+        <span class="pays-fleche">›</span>
+      </div>
+    `).join('');
+  } catch (e) {
+    document.getElementById('liste-pays-lois').innerHTML =
+      '<p style="color:#e53935;text-align:center;padding:20px;">⚠️ Serveur non accessible.</p>';
+  }
+}
+
+// ====================================================
+// ALERTE SOS
+// ====================================================
+
+async function envoyerAlerte() {
+  if (!App.utilisateurConnecte) {
+    afficherMessage('msg-alerte', 'erreur', '⚠️ Vous devez être connecté pour envoyer une alerte.');
+    return;
+  }
+
+  const type = document.getElementById('alerte-type').value;
+  const description = document.getElementById('alerte-description').value.trim();
+
+  if (!type || !description) {
+    afficherMessage('msg-alerte', 'erreur', '⚠️ Veuillez remplir tous les champs.');
+    return;
+  }
+
+  afficherMessage('msg-alerte', 'chargement', '<span class="chargement-spinner"></span> Envoi de l\'alerte...');
+
+  try {
+    const reponse = await fetch(`${App.API}/alertes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: App.utilisateurConnecte.id, type, description })
+    });
+
+    const resultat = await reponse.json();
+
+    if (resultat.succes) {
+      afficherMessage('msg-alerte', 'succes', '✅ Alerte envoyée ! Notre équipe vous contactera rapidement.');
+      document.getElementById('alerte-type').value = '';
+      document.getElementById('alerte-description').value = '';
+    }
+  } catch (e) {
+    afficherMessage('msg-alerte', 'erreur', '⚠️ Serveur non accessible. Lancez <strong>node server.js</strong>');
+  }
+}
+
+// ====================================================
+// CONSULTATION RAPIDE
+// ====================================================
+
+function demanderConsultation(categorie) {
+  // Pré-remplir la modale avec la catégorie choisie
+  document.getElementById('modal-type').value = 'consultation';
+  document.getElementById('modal-domaine').value = categorie;
+  document.getElementById('modal-titre').value = `Consultation - ${categorie}`;
+  ouvrirModalNouveauDossier();
+}
+
+// ====================================================
+// PROFIL
+// ====================================================
+
+function afficherProfil() {
+  if (!App.utilisateurConnecte) return;
+  const u = App.utilisateurConnecte;
+  document.getElementById('profil-nom').textContent = u.nom;
+  document.getElementById('profil-depuis').textContent = 'Depuis ' + (u.membreDepuis || '2024');
+  document.getElementById('profil-niveau-texte').textContent = 'Niveau ' + (u.niveau || 'Bronze');
+  document.getElementById('profil-points-texte').textContent = (u.points || 0).toLocaleString() + ' points';
+}
+
+// ====================================================
+// MODAL — NOUVEAU DOSSIER / CONSULTATION
+// ====================================================
+
+function ouvrirModalNouveauDossier() {
+  document.getElementById('modal-nouveau').classList.add('ouvert');
+  cacherMessage('msg-modal');
+}
+
+function fermerModal(event) {
+  // Fermer si on clique sur le fond sombre
+  if (event.target === document.getElementById('modal-nouveau')) {
+    fermerModalDirect();
+  }
+}
+
+function fermerModalDirect() {
+  document.getElementById('modal-nouveau').classList.remove('ouvert');
+}
+
+function afficherChampsModal() {
+  // Pas de changement nécessaire pour l'instant
+}
+
+async function soumettreModal() {
+  if (!App.utilisateurConnecte) {
+    afficherMessage('msg-modal', 'erreur', '⚠️ Vous devez être connecté.');
+    return;
+  }
+
+  const type        = document.getElementById('modal-type').value;
+  const titre       = document.getElementById('modal-titre').value.trim();
+  const domaine     = document.getElementById('modal-domaine').value;
+  const description = document.getElementById('modal-description').value.trim();
+
+  if (!titre) {
+    afficherMessage('msg-modal', 'erreur', '⚠️ Veuillez entrer un titre.');
+    return;
+  }
+
+  afficherMessage('msg-modal', 'chargement', '<span class="chargement-spinner"></span> Enregistrement...');
+
+  try {
+    const url = type === 'dossier' ? `${App.API}/dossiers` : `${App.API}/consultations`;
+    const reponse = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: App.utilisateurConnecte.id,
+        titre, domaine, description
+      })
+    });
+
+    const resultat = await reponse.json();
+
+    if (resultat.succes) {
+      afficherMessage('msg-modal', 'succes', `✅ ${type === 'dossier' ? 'Dossier' : 'Consultation'} créé(e) avec succès !`);
+      setTimeout(() => {
+        fermerModalDirect();
+        allerVers(type === 'dossier' ? 'ecran-dossiers' : 'ecran-dashboard');
+      }, 1200);
+    }
+  } catch (e) {
+    afficherMessage('msg-modal', 'erreur', '⚠️ Serveur non accessible. Lancez <strong>node server.js</strong>');
+  }
+}
+
+// ====================================================
+// AU DÉMARRAGE
+// ====================================================
+// L'application commence sur l'écran splash
+// (déjà fait par la classe 'actif' sur l'élément HTML)
+</script>
+</body>
+</html>
